@@ -14,11 +14,14 @@ import PaymentSuccess from "./Pages/Customer/PaymentSuccess";
 import TrackOrder from "./Pages/Customer/TrackOrder";
 import Login from "./Components/ShopPartner/Login";
 import AddOptionModel from "./Components/ShopPartner/AddOptionModel";
+import ProtectedRoute from "./Pages/ShopPartner/ProtectedRoute";
+
 function App() {
     return (
         <>
             <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route element={<ProtectedRoute />}>
                 <Route path="/ShopPartner" element={<Layout />}>
                     <Route index element={<Home />} />
                     <Route path="Orders" element={<AllOrders />} />
@@ -28,6 +31,7 @@ function App() {
                         element={<CompletedOrders />}
                     />
                     <Route path="Settings" element={<Setting />} />
+                </Route>
                 </Route>
                 <Route path="/" element={<Home2 />} />
                 <Route path="/upload" element={<UploadDocuments />} />
