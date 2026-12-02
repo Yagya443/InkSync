@@ -13,7 +13,7 @@ const uploadDocument = async (req, res) => {
             });
         }
 
-        if (!files || files.length === 0) { 
+        if (!files || files.length === 0) {
             return res.status(400).json({
                 success: false,
                 message:
@@ -23,6 +23,7 @@ const uploadDocument = async (req, res) => {
 
         const uploadedFileDetails = files.map((file) => ({
             fileName: file.originalname,
+            fileKey: file.filename,
             fileType: file.mimetype,
             fileSize: file.size,
         }));
