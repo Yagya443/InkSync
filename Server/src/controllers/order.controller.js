@@ -186,4 +186,4 @@ const getMyOrders = async (req, res) => {
     }
 };
 
-module.exports = { createOrder, completeOrder, getMyOrders };
+module.exports = { createOrder, completeOrder, getMyOrders,markOrderReady };
