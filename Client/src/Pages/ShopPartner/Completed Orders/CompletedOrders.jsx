@@ -5,8 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 
 const CompletedOrders = () => {
-    const { data=[], isLoading, isError } = useQuery({
-        queryKey: ["orders","completed"],
+    const {
+        data = [],
+        isLoading,
+        isError,
+    } = useQuery({
+        queryKey: ["orders", "completed"],
         queryFn: async () => {
             const token = localStorage.getItem("token");
             const response = await axios.get(

@@ -15,7 +15,6 @@ const login = async (req, res) => {
         const owner = await prisma.stationaryOwner.findUnique({
             where: { email },
         });
-
         if (!owner) {
             return res.status(401).json({ error: "Email doesnt exist" });
         }
@@ -43,7 +42,6 @@ const login = async (req, res) => {
         
         res.status(500).json({
             message: error.message,
-
             error: "Something went wrong in Login Controller",
         });
     }
@@ -95,7 +93,6 @@ const signup = async (req, res) => {
         });
     }
 };
-
 const getUser = async (req, res) => {
     try {
         const profile = await prisma.stationaryOwner.findMany({

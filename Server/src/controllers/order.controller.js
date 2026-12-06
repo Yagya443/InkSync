@@ -3,7 +3,7 @@ const prisma = new PrismaClient();
 
 const createOrder = async (req, res) => {
     try {
-        const ownerId = Number(req.params.ownerId);
+        const ownerId = req.params.ownerId
         const { documents } = req.body;
         if (documents.length === 0) {
             return res
@@ -14,7 +14,6 @@ const createOrder = async (req, res) => {
             where: { id: ownerId },
             include: { options: true },
         });
-
 
         const prices = {};
         owner.options.forEach((o) => (prices[o.name] = Number(o.value)));
@@ -84,6 +83,41 @@ const createOrder = async (req, res) => {
     }
 };
 
+
+const markOrderReady = async (req, res) => {
+    try {
+        const orderId = req.params.orderId
+
+        const order = await prisma.order.findUnique({
+            where: { id: orderId },
+        });
+
+        if (!order || order.ownerId !== req.user.id) {
+            return res.status(404).json({ error: "Order not found" });
+        }
+
+        if (order.status !== "PENDING") {
+            return res.status(400).json({
+                error: "Only pending orders can be marked as ready",
+            });
+        }
+
+        const updated = await prisma.order.update({
+            where: { id: orderId },
+            data: { status: "READY" },
+            omit: { otp: true },
+        });
+
+        res.status(200).json({ order: updated });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: "Something went wrong in Mark Order Ready Controller",
+        });
+    }
+};
+
+
 const completeOrder = async (req, res) => {
     try {
         const orderId = Number(req.params.orderId);
@@ -100,8 +134,10 @@ const completeOrder = async (req, res) => {
         if (!order || order.ownerId !== req.user.id) {
             return res.status(404).json({ error: "Order not found" });
         }
-        if (order.status === "COMPLETED") {
-            return res.status(400).json({ error: "Order already completed" });
+        if (order.status !== "READY") {
+            return res.status(400).json({
+                error: "Order is not ready for collection yet",
+            });
         }
         if (order.otp !== String(otp)) {
             return res.status(400).json({ error: "Incorrect OTP" });
@@ -126,7 +162,13 @@ const getMyOrders = async (req, res) => {
     try {
         const { status } = req.query;
         const where = { ownerId: req.user.id };
-        if (status === "PENDING" || status === "COMPLETED") where.status = status;
+        if (
+            status === "PENDING" ||
+            status === "READY" ||
+            status === "COMPLETED"
+        ) {
+            where.status = status;
+        }
 
         const orders = await prisma.order.findMany({
             where,
@@ -144,5 +186,4 @@ const getMyOrders = async (req, res) => {
     }
 };
 
-
-module.exports = { createOrder, completeOrder,getMyOrders };
+module.exports = { createOrder, completeOrder, getMyOrders };

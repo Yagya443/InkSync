@@ -27,6 +27,7 @@ const PrintingOption = () => {
             pageSelection: "All",
         },
     ]);
+    
     const updateFile = (index, field, value) => {
         setFiles((prevFiles) =>
             prevFiles.map((file, i) =>
@@ -47,7 +48,6 @@ const PrintingOption = () => {
     }, 0);
 
     const navigate=useNavigate()
-
 
     return (
         <div className="min-h-screen bg-[#f8f8f7] px-6 py-10 text-[#171717]">

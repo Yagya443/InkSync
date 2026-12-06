@@ -41,6 +41,7 @@ model Order {
   totalAmount Decimal     @db.Decimal(10, 2)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+  orderCode String @unique
 
   owner     StationaryOwner @relation(fields: [ownerId], references: [id])
   documents Document[]
@@ -65,6 +66,7 @@ model Document {
 
 enum OrderStatus {
   PENDING
+  READY
   COMPLETED
 }
 

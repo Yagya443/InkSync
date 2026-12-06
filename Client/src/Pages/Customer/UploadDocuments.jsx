@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
     MdCloudUpload,
     MdDelete,
@@ -10,9 +10,9 @@ import {
 } from "react-icons/md";
 import { useLocation, useNavigate } from "react-router-dom";
 
+
 const UploadDocuments = () => {
     const navigate = useNavigate();
-
     const location = useLocation();
     const { shopId, shopName, address } = location.state || {};
 
