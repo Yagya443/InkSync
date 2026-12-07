@@ -28,10 +28,6 @@ const PrintingOption = () => {
         })),
     );
 
-    console.log("files", files);
-    
-
-
     const updateFile = (index, field, value) => {
         setFiles((prevFiles) =>
             prevFiles.map((file, i) =>
@@ -50,7 +46,7 @@ const PrintingOption = () => {
 
         return total + file.pages * file.copies * pricePerPage;
     }, 0);
-    
+
     return (
         <div className="min-h-screen bg-[#f8f8f7] px-6 py-10 text-[#171717]">
             <div className="mx-auto max-w-7xl">
@@ -334,7 +330,19 @@ const PrintingOption = () => {
                     </button>
 
                     <button
-                        onClick={() => navigate("/payment")}
+                        onClick={() =>
+                            navigate("/payment", {
+                                state: {
+                                    shopId,
+                                    shopName,
+                                    address,
+                                    files,
+                                    totalPages,
+                                    totalCopies,
+                                    totalAmount,
+                                },
+                            })
+                        }
                         className="flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-xs font-semibold text-white hover:bg-orange-600"
                     >
                         Continue to Payment

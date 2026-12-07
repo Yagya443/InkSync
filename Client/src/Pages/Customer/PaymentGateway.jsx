@@ -3,25 +3,51 @@ import { MdArrowBack, MdLock, MdPayment, MdCheckCircle } from "react-icons/md";
 import { HiOutlineCash } from "react-icons/hi";
 import { MdCheckCircleOutline } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 const PaymentGateway = () => {
-    const order = {
-        shopName: "ABC Stationery",
-        documents: 2,
-        pages: 56,
-        amount: 144,
-    };
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const {
+        shopId,
+        shopName,
+        address,
+        files,
+        totalPages,
+        totalCopies,
+        totalAmount,
+    } = location.state || {};
 
     const [paymentMethod, setPaymentMethod] = useState("online");
 
-    const navigate=useNavigate()
-
     const handlePayment = () => {
         // Later we will connect Razorpay here
-        console.log("Opening Razorpay...");
+        if (paymentMethod === "online") {
+            console.log("Opening Razorpay...");
+        } else {
+            console.log("Cash payment selected...");
+        }
 
-        navigate("/success")
+        navigate("/success");
     };
+
+    console.log(
+        "shopId",
+        shopId,
+        "shopName",
+        shopName,
+        "address",
+        address,
+        "files",
+        files,
+        "totalPages",
+        totalPages,
+        "totalCopies",
+        totalCopies,
+        "totalAmount",
+        totalAmount,
+    );
 
     return (
         <div className="min-h-screen bg-[#f8f8f7] px-6 py-10 text-[#171717]">
@@ -29,7 +55,7 @@ const PaymentGateway = () => {
                 <div className="flex items-center justify-between">
                     <div>
                         <p className="text-xs font-medium text-orange-500">
-                            {order.shopName}
+                            {shopName}
                         </p>
                         <h1 className="text-2xl font-semibold">Payment</h1>
                         <p className="text-xs text-gray-500">
@@ -56,18 +82,18 @@ const PaymentGateway = () => {
                                 </h2>
                             </div>
                             <div className="mt-5 space-y-4">
-                                <div className="flex justify-between">
-                                    <div>
-                                        <p className="text-xs font-medium">
-                                            Documents
-                                        </p>
-                                        <p className="text-xs text-gray-400">
-                                            {order.documents} PDF files
-                                        </p>
-                                    </div>
-                                    <p className="text-xs font-medium">
-                                        {order.documents}
-                                    </p>
+                                <div className="mt-3 space-y-2">
+                                    {files?.map((file) => (
+                                        <div
+                                            key={file.fileKey}
+                                            className="flex justify-between text-xs"
+                                        >
+                                            <span className="text-gray-500">
+                                                {file.name}
+                                            </span>
+                                            <span>{file.pages} pages</span>
+                                        </div>
+                                    ))}
                                 </div>
 
                                 <div className="flex justify-between">
@@ -81,8 +107,16 @@ const PaymentGateway = () => {
                                         </p>
                                     </div>
                                     <p className="text-xs font-medium">
-                                        {order.pages}
+                                        {totalPages}
                                     </p>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-xs text-gray-500">
+                                        Total Copies
+                                    </span>
+                                    <span className="text-xs font-medium">
+                                        {totalCopies}
+                                    </span>
                                 </div>
                                 <div className="border-t border-gray-100 pt-4">
                                     <div className="flex justify-between">
@@ -91,7 +125,7 @@ const PaymentGateway = () => {
                                         </span>
 
                                         <span className="text-xs font-medium">
-                                            ₹{order.amount.toFixed(2)}
+                                            ₹{totalAmount}
                                         </span>
                                     </div>
                                 </div>
@@ -181,8 +215,7 @@ const PaymentGateway = () => {
                         <div className="mt-5 space-y-3">
                             <div className="flex justify-between text-xs">
                                 <span className="text-gray-400">Documents</span>
-
-                                <span>{order.documents}</span>
+                                <span>{files?.length || 0}</span>
                             </div>
 
                             <div className="flex justify-between text-xs">
@@ -190,7 +223,7 @@ const PaymentGateway = () => {
                                     Total Pages
                                 </span>
 
-                                <span>{order.pages}</span>
+                                <span>{totalPages}</span>
                             </div>
 
                             <div className="border-t border-gray-100 pt-4">
@@ -200,7 +233,7 @@ const PaymentGateway = () => {
                                     </span>
 
                                     <span className="text-xl font-semibold text-orange-500">
-                                        ₹{order.amount.toFixed(2)}
+                                        ₹{totalAmount}
                                     </span>
                                 </div>
                             </div>
@@ -211,7 +244,7 @@ const PaymentGateway = () => {
                             className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 py-3 text-xs font-semibold text-white transition hover:bg-orange-600"
                         >
                             <MdLock size={16} />
-                            Pay ₹{order.amount.toFixed(2)}
+                            Pay ₹{totalAmount}
                         </button>
 
                         <p className="mt-4 text-center text-[10px] text-gray-400">
@@ -220,7 +253,10 @@ const PaymentGateway = () => {
                     </div>
                 </div>
 
-                <button onClick={()=>navigate('/option')} className="mt-6 flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
+                <button
+                    onClick={() => navigate("/options")}
+                    className="mt-6 flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
+                >
                     <MdArrowBack size={16} />
                     Back to Printing Options
                 </button>
