@@ -6,28 +6,32 @@ import {
     MdRemove,
     MdInsertDriveFile,
 } from "react-icons/md";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const PrintingOption = () => {
-    const [files, setFiles] = useState([
-        {
-            name: "DBMS_Assignment.pdf",
-            pages: 36,
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const { shopId, shopName, address, uploadData } = location.state || {};
+
+    const [files, setFiles] = useState(() =>
+        (uploadData?.files || []).map((file) => ({
+            name: file.fileName,
+            fileKey: file.fileKey,
+            fileType: file.fileType,
+            fileSize: file.fileSize,
+            pages: file.pages,
             printType: "B&W",
             copies: 1,
             paper: "A4",
             pageSelection: "All",
-        },
-        {
-            name: "CN_Notes.pdf",
-            pages: 20,
-            printType: "B&W",
-            copies: 1,
-            paper: "A4",
-            pageSelection: "All",
-        },
-    ]);
+        })),
+    );
+
+    console.log("files", files);
     
+
+
     const updateFile = (index, field, value) => {
         setFiles((prevFiles) =>
             prevFiles.map((file, i) =>
@@ -46,16 +50,14 @@ const PrintingOption = () => {
 
         return total + file.pages * file.copies * pricePerPage;
     }, 0);
-
-    const navigate=useNavigate()
-
+    
     return (
         <div className="min-h-screen bg-[#f8f8f7] px-6 py-10 text-[#171717]">
             <div className="mx-auto max-w-7xl">
                 <div className="flex items-center justify-between">
                     <div>
                         <p className="text-xs font-medium text-orange-500">
-                            ABC Stationery
+                            {shopName}
                         </p>
                         <h1 className="text-2xl font-semibold">
                             Printing Options
@@ -82,7 +84,7 @@ const PrintingOption = () => {
 
                     <div className="divide-y divide-gray-100">
                         {files.map((file, index) => (
-                            <div key={file.name} className="p-5">
+                            <div key={file.fileKey} className="p-5">
                                 <div className="flex items-center gap-3">
                                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
                                         <MdInsertDriveFile size={20} />
@@ -323,12 +325,18 @@ const PrintingOption = () => {
                 </div>
 
                 <div className="mt-6 flex items-center justify-between">
-                    <button onClick={()=>navigate('/upload')} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
+                    <button
+                        onClick={() => navigate("/upload")}
+                        className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
+                    >
                         <MdArrowBack size={16} />
                         Back
                     </button>
 
-                    <button onClick={()=>navigate('/payment')} className="flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-xs font-semibold text-white hover:bg-orange-600">
+                    <button
+                        onClick={() => navigate("/payment")}
+                        className="flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-xs font-semibold text-white hover:bg-orange-600"
+                    >
                         Continue to Payment
                         <MdArrowForward size={16} />
                     </button>

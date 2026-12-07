@@ -10,7 +10,6 @@ import {
 } from "react-icons/md";
 import { useLocation, useNavigate } from "react-router-dom";
 
-
 const UploadDocuments = () => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -54,15 +53,18 @@ const UploadDocuments = () => {
             return response.data;
         },
         onSuccess: (data) => {
-            console.log("Upload successful:", data);
             navigate("/options", {
-                state: { shopId, shopName, address, uploadData: data },
+                state: { shopId, shopName, address, uploadData: data.data },
             });
+            console.log(data);
         },
         onError: (error) => {
             console.error("Backend error message:", error);
         },
     });
+
+    
+
 
     return (
         <div className="min-h-screen bg-[#f8f8f7] px-6 py-10 text-[#171717]">
@@ -107,7 +109,7 @@ const UploadDocuments = () => {
                     </p>
 
                     <p className="mt-2 text-[10px] text-gray-400">
-                        PDF, DOCX, JPG, PNG • Maximum 20 MB per file
+                        PDF, DOCX, JPG, PNG • Maximum 10 MB per file
                     </p>
 
                     <input
