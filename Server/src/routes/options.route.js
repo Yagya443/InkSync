@@ -3,6 +3,7 @@ const {
     setOption,
     getMyOptions,
     setShopStatus,
+    getShopOptions
 } = require("../controllers/options.controller");
 const authMiddleware = require("../config/authMiddleware");
 
@@ -10,6 +11,7 @@ const router = express.Router();
 
 router.put("/", authMiddleware, setOption);
 router.get("/", authMiddleware, getMyOptions);
-router.patch("/shop-status", authMiddleware, setShopStatus);
+router.get("/shop/:shopId", getShopOptions);
+router.patch("/shopstatus", authMiddleware, setShopStatus);
 
 module.exports = router;

@@ -4,7 +4,6 @@ const jwt = require("jsonwebtoken");
 const authMiddleware = (req, res, next) => {
     try {
         const authToken = req.headers.authorization;
-
         if (!authToken) {
             return res.status(401).json({
                 message: "No token provided",

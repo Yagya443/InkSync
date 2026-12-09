@@ -39,7 +39,7 @@ const login = async (req, res) => {
         });
     } catch (error) {
         console.log("error");
-        
+
         res.status(500).json({
             message: error.message,
             error: "Something went wrong in Login Controller",
@@ -93,16 +93,20 @@ const signup = async (req, res) => {
         });
     }
 };
+
 const getUser = async (req, res) => {
     try {
-        const profile = await prisma.stationaryOwner.findMany({
+        const profile = await prisma.stationaryOwner.findUnique({
+            where: {
+                id: req.owner.id,
+            },
             select: {
                 id: true,
                 ownerName: true,
                 shopName: true,
-                email: true, 
-                location:true,
-                options:true   
+                email: true,
+                location: true,
+                options: true,
             },
         });
 

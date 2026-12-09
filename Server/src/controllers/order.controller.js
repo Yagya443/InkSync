@@ -83,7 +83,6 @@ const createOrder = async (req, res) => {
     }
 };
 
-
 const markOrderReady = async (req, res) => {
     try {
         const orderId = req.params.orderId
@@ -116,7 +115,6 @@ const markOrderReady = async (req, res) => {
         });
     }
 };
-
 
 const completeOrder = async (req, res) => {
     try {

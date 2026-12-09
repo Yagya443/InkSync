@@ -10,17 +10,14 @@ const uploadDocument = async (req, res) => {
 
         if (!files || files.length === 0) {
             return res.status(400).json({
-                success: false,
                 message: "At least one document is required.",
             });
         }
         if (!shopId) {
             return res.status(400).json({
-                success: false,
                 message: "Shop ID is required.",
             });
         }
-
 
         const uploadedFileDetails = await Promise.all(
             files.map(async (file) => {
@@ -46,7 +43,6 @@ const uploadDocument = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-
         res.status(500).json({
             error: "Something went wrong in Get Upload Controller",
         });
@@ -99,4 +95,4 @@ const uploadToCloudinary = (file) => {
     });
 };
 
-module.exports = { uploadDocument, uploadToCloudinary };
+module.exports = { uploadDocument };

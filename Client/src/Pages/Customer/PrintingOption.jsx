@@ -7,6 +7,8 @@ import {
     MdInsertDriveFile,
 } from "react-icons/md";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 
 const PrintingOption = () => {
     const navigate = useNavigate();
@@ -28,6 +30,31 @@ const PrintingOption = () => {
         })),
     );
 
+    const {
+        data: shopOptionsData,
+        isLoading,
+        isError,
+        error,
+    } = useQuery({
+        queryKey: ["shopOptions", shopId],
+        queryFn: async () => {
+            const response = await axios.get(
+                `${import.meta.env.VITE_API_URL}/options/shop/${shopId}`,
+            );
+            return response.data;
+        },
+        enabled: !!shopId,
+    });
+
+    console.log("shopOptionsData", shopOptionsData);
+
+    const prices = Object.fromEntries(
+        (shopOptionsData?.options || []).map((option) => [
+            option.name,
+            Number(option.value),
+        ]),
+    );
+
     const updateFile = (index, field, value) => {
         setFiles((prevFiles) =>
             prevFiles.map((file, i) =>
@@ -36,16 +63,22 @@ const PrintingOption = () => {
         );
     };
     const totalPages = files.reduce((total, file) => {
-        return total + file.pages;
+        return total + file.pages * file.copies;
     }, 0);
     const totalCopies = files.reduce((total, file) => {
         return total + file.copies;
     }, 0);
     const totalAmount = files.reduce((total, file) => {
-        const pricePerPage = file.printType === "Color" ? 5 : 2;
+        const pricePerPage =
+            file.printType.toLowerCase() === "color" ? prices.COLOR : prices.BW;
 
         return total + file.pages * file.copies * pricePerPage;
     }, 0);
+
+    console.log("Full API response:", shopOptionsData);
+    console.log("Options:", shopOptionsData?.options);
+    console.log("Prices object:", prices);
+    console.log("Files:", files);
 
     return (
         <div className="min-h-screen bg-[#f8f8f7] px-6 py-10 text-[#171717]">
@@ -55,6 +88,7 @@ const PrintingOption = () => {
                         <p className="text-xs font-medium text-orange-500">
                             {shopName}
                         </p>
+
                         <h1 className="text-2xl font-semibold">
                             Printing Options
                         </h1>
@@ -268,14 +302,17 @@ const PrintingOption = () => {
                                     <p className="text-xs text-gray-500">
                                         Estimated:{" "}
                                         <span className="font-semibold text-gray-800">
-                                            ₹
-                                            {(
+                                            {/* {(
                                                 file.pages *
                                                 file.copies *
-                                                (file.printType === "Color"
-                                                    ? 5
-                                                    : 2)
-                                            ).toFixed(2)}
+                                                Number(
+                                                    file.printType.toLowerCase() ===
+                                                        "color"
+                                                        ? prices.COLOR
+                                                        : prices.BW,
+                                                )
+                                            ).toFixed(2)} */}
+                                            {totalAmount}
                                         </span>
                                     </p>
                                 </div>
@@ -285,7 +322,15 @@ const PrintingOption = () => {
                 </div>
 
                 <div className="mt-4 rounded-xl border border-gray-200 bg-white p-5">
-                    <h2 className="text-sm font-semibold">Order Summary</h2>
+                    <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-sm font-semibold">Order Summary</h2>
+                        <p className="text-xs font-semibold text-red-600">
+                            (
+                            {!shopOptionsData?.shop?.isOpen &&
+                                "Shop Currently Closed"}
+                            )
+                        </p>
+                    </div>
 
                     <div className="mt-4 space-y-3">
                         <div className="flex justify-between text-xs">
