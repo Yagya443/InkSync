@@ -1,8 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     MdStore,
     MdPrint,
-    MdNotifications,
     MdSecurity,
     MdSave,
     MdLock,
@@ -10,9 +9,85 @@ import {
 } from "react-icons/md";
 import { FaRupeeSign } from "react-icons/fa";
 import AddOptionModel from "../../../Components/ShopPartner/AddOptionModel";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 
 const Setting = () => {
+    const queryClient = useQueryClient();
     const [toggleModel, setToggleModel] = useState(false);
+
+    const {
+        data: profileData,
+        isLoading,
+        isError,
+    } = useQuery({
+        queryKey: ["shopProfile"],
+        queryFn: async () => {
+            const response = await axios.get(
+                `${import.meta.env.VITE_API_URL}/settings/profile`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                },
+            );
+
+            return response.data.profile;
+        },
+    });
+
+    const updateProfileMutation = useMutation({
+        mutationFn: async (updatedData) => {
+            const response = await axios.patch(
+                `${import.meta.env.VITE_API_URL}/settings/profile`,
+                updatedData,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                },
+            );
+
+            return response.data.profile;
+        },
+
+        onSuccess: (updatedProfile) => {
+            queryClient.setQueryData(["shopProfile"], updatedProfile);
+            alert("Profile updated successfully");
+        },
+
+        onError: (error) => {
+            alert(error.response?.data?.message || "Unable to update profile");
+        },
+    });
+
+    const [profile, setProfile] = useState({
+        shopName: "",
+        ownerName: "",
+        email: "",
+        location: "",
+    });
+
+    useEffect(() => {
+        if (profileData) {
+            setProfile({
+                shopName: profileData.shopName || "",
+                ownerName: profileData.ownerName || "",
+                email: profileData.email || "",
+                location: profileData.location || "",
+            });
+        }
+    }, [profileData]);
+
+    if (isLoading) {
+        return <div className="p-7">Loading settings...</div>;
+    }
+
+    if (isError) {
+        return (
+            <div className="p-7 text-red-500">Unable to load shop profile.</div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-[#f8f8f7] p-7 text-[#171717]">
@@ -40,20 +115,58 @@ const Setting = () => {
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-5 p-5">
-                        <InputField label="Shop Name" value="ABC Stationery" />
-                        <InputField label="Owner Name" value="Shop Owner" />
-                        <InputField label="Email" value="shop@example.com" />
-                        <InputField label="Phone" value="+91 98765 43210" />
-                        <div className="col-span-2">
-                            <InputField
-                                label="Shop Address"
-                                value="Mumbai, Maharashtra"
-                            />
-                        </div>
+                        <InputField
+                            label="Shop Name"
+                            value={profile.shopName}
+                            onChange={(e) =>
+                                setProfile({
+                                    ...profile,
+                                    shopName: e.target.value,
+                                })
+                            }
+                        />
+
+                        <InputField
+                            label="Owner Name"
+                            value={profile.ownerName}
+                            onChange={(e) =>
+                                setProfile({
+                                    ...profile,
+                                    ownerName: e.target.value,
+                                })
+                            }
+                        />
+
+                        <InputField
+                            label="Email"
+                            value={profile.email}
+                            onChange={(e) =>
+                                setProfile({
+                                    ...profile,
+                                    email: e.target.value,
+                                })
+                            }
+                        />
+
+                        <InputField
+                            label="Shop Address"
+                            value={profile.location}
+                            onChange={(e) =>
+                                setProfile({
+                                    ...profile,
+                                    location: e.target.value,
+                                })
+                            }
+                        />
                     </div>
 
                     <div className="flex justify-end border-t border-gray-100 p-5 gap-4">
-                        <button className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-orange-600">
+                        <button
+                            onClick={() =>
+                                updateProfileMutation.mutate(profile)
+                            }
+                            className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-orange-600"
+                        >
                             <MdSave size={16} />
                             Save Changes
                         </button>
@@ -332,7 +445,7 @@ const Setting = () => {
 
 export default Setting;
 
-function InputField({ label, value }) {
+function InputField({ label, value, onChange }) {
     return (
         <div>
             <label className="mb-1 block text-[11px] font-medium text-gray-500">
@@ -341,7 +454,9 @@ function InputField({ label, value }) {
 
             <input
                 type="text"
-                defaultValue={value}
+                value={value}
+                onChange={onChange}
+                readOnly={!onChange}
                 className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-xs text-gray-700 outline-none transition focus:border-orange-400"
             />
         </div>

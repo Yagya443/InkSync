@@ -11,19 +11,20 @@ const setOption = async (req, res) => {
 
         const ownerId = req.user.id;
         const option = await prisma.printingOption.upsert({
-            where: { 
-                ownerId_name: { 
-                    ownerId, 
-                    name 
-                } 
+            where: {
+                ownerId_name: {
+                    ownerId,
+                    name,
+                },
             },
-            update: { 
-                value: value
+            update: {
+                value: value,
             },
-            create: { 
-                ownerId, 
-                name, 
-                value: value },
+            create: {
+                ownerId,
+                name,
+                value: value,
+            },
         });
         res.status(200).json({ option });
     } catch (error) {
@@ -48,7 +49,6 @@ const getMyOptions = async (req, res) => {
     }
 };
 
-
 const setShopStatus = async (req, res) => {
     try {
         const current = await prisma.stationaryOwner.findUnique({
@@ -71,10 +71,10 @@ const setShopStatus = async (req, res) => {
     }
 };
 
-const deleteOptions=async(req,res)=>{
+const deleteOptions = async (req, res) => {
     try {
-        const name =req.params.name
-        
+        const name = req.params.name;
+
         const deletedOption = await prisma.printingOption.delete({
             where: {
                 option: {
@@ -85,13 +85,13 @@ const deleteOptions=async(req,res)=>{
         });
         return res.status(200).json({
             message: "Printing option deleted successfully",
-            option
+            option: deletedOption,
         });
     } catch (error) {
         return res.status(500).json({
             message: "Something went wrong while deleting printing option",
         });
     }
-}
+};
 
 module.exports = { setOption, getMyOptions, setShopStatus, deleteOptions };
