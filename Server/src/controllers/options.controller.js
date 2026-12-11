@@ -48,47 +48,6 @@ const getMyOptions = async (req, res) => {
     }
 };
 
-const getShopOptions = async (req, res) => {
-    try {
-        const ownerId = Number (req.params.shopId);
-
-        if (!ownerId) {
-            return res.status(400).json({
-                error: "Invalid shop ID",
-            });
-        }
-
-        const shop = await prisma.stationaryOwner.findUnique({
-            where: { id: ownerId },
-            select: {
-                id: true,
-                shopName: true,
-                isOpen: true,
-                options: true,
-            },
-        });
-
-        if (!shop) {
-            return res.status(404).json({
-                error: "Shop not found",
-            });
-        }
-
-        res.status(200).json({
-            shop: {
-                id: shop.id,
-                shopName: shop.shopName,
-                isOpen: shop.isOpen,
-            },
-            options: shop.options,
-        });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            error: "Something went wrong in Get Shop Options Controller",
-        });
-    }
-};
 
 const setShopStatus = async (req, res) => {
     try {
@@ -112,4 +71,27 @@ const setShopStatus = async (req, res) => {
     }
 };
 
-module.exports = { setOption, getMyOptions, setShopStatus, getShopOptions };
+const deleteOptions=async(req,res)=>{
+    try {
+        const name =req.params.name
+        
+        const deletedOption = await prisma.printingOption.delete({
+            where: {
+                option: {
+                    ownerId: req.user.id,
+                    name,
+                },
+            },
+        });
+        return res.status(200).json({
+            message: "Printing option deleted successfully",
+            option
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Something went wrong while deleting printing option",
+        });
+    }
+}
+
+module.exports = { setOption, getMyOptions, setShopStatus, deleteOptions };
