@@ -50,7 +50,7 @@ const getMyOptions = async (req, res) => {
 
 const getShopOptions = async (req, res) => {
     try {
-        const ownerId = req.params.shopId;
+        const ownerId = Number (req.params.shopId);
 
         if (!ownerId) {
             return res.status(400).json({

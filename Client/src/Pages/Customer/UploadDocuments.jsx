@@ -15,6 +15,9 @@ const UploadDocuments = () => {
     const location = useLocation();
     const { shopId, shopName, address } = location.state || {};
 
+    console.log("Upload page state:", location.state);
+console.log("Upload page shopId:", shopId);
+
     const fileInputRef = useRef(null);
     const [files, setFiles] = useState([]);
 

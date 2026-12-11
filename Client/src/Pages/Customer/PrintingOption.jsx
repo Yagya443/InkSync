@@ -7,7 +7,7 @@ import {
     MdInsertDriveFile,
 } from "react-icons/md";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 
 const PrintingOption = () => {
@@ -46,8 +46,6 @@ const PrintingOption = () => {
         enabled: !!shopId,
     });
 
-    console.log("shopOptionsData", shopOptionsData);
-
     const prices = Object.fromEntries(
         (shopOptionsData?.options || []).map((option) => [
             option.name,
@@ -75,10 +73,16 @@ const PrintingOption = () => {
         return total + file.pages * file.copies * pricePerPage;
     }, 0);
 
-    console.log("Full API response:", shopOptionsData);
-    console.log("Options:", shopOptionsData?.options);
-    console.log("Prices object:", prices);
-    console.log("Files:", files);
+
+    console.log(
+    "Complete shop options response:",
+    JSON.stringify(shopOptionsData, null, 2)
+);
+console.log("Prices:", prices);
+console.log("Files:", files);
+console.log("BW price:", prices.BW);
+console.log("COLOR price:", prices.COLOR);
+
 
     return (
         <div className="min-h-screen bg-[#f8f8f7] px-6 py-10 text-[#171717]">

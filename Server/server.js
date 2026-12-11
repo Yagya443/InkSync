@@ -11,6 +11,7 @@ const documentRoutes = require("./src/routes/document.route.js");
 
 const app = express();
 app.use(express.json());
+app.use(express.static("./"));
 
 app.use(cors());
 
