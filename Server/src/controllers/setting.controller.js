@@ -3,8 +3,8 @@ const prisma = new PrismaClient();
 
 const getShopProfile = async (req, res) => {
     try {
-        const profile = await prisma.findUnique({
-            where: { shopId: req.user.id },
+        const profile = await prisma.stationaryOwner.findUnique({
+            where: { id: req.user.id },
             select: {
                 id: true,
                 shopName: true,

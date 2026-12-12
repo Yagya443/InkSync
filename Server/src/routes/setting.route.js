@@ -5,6 +5,6 @@ const { getShopProfile, updateprofile } = require("../controllers/setting.contro
 const router=express.Router()
 
 router.get("/profile",authMiddleware,getShopProfile)
-router.put("/profile",authMiddleware,updateprofile)
+router.patch("/profile",authMiddleware,updateprofile)
 
 module.exports = router;

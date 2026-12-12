@@ -22,16 +22,13 @@ const AddOptionModel = ({ setToggleModel }) => {
 
             return response.data;
         },
-
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ["myOptions"],
             });
-
             setToggleModel(false);
             alert("Printing option added successfully");
         },
-
         onError: (error) => {
             alert(
                 error.response?.data?.error ||
@@ -41,19 +38,17 @@ const AddOptionModel = ({ setToggleModel }) => {
     });
 
     const handleAddOption = () => {
-        const optionName = name.trim().toUpperCase().replace(/\s+/g, "_");
-        const optionValue = Number(value);
+        const optionName = name
+        const optionValue = value;
 
-        if (!optionName || !value || !Number.isFinite(optionValue) || optionValue <= 0) {
+        if (!name || !value || value <= 0) {
             alert("Enter a valid option name and price");
             return;
         }
-
         if (["BW", "COLOR"].includes(optionName)) {
             alert("This option name is reserved");
             return;
         }
-
         addOptionMutation.mutate({
             name: optionName,
             value: optionValue,
@@ -71,7 +66,6 @@ const AddOptionModel = ({ setToggleModel }) => {
                     <label className="mb-1 block text-[11px] font-medium text-gray-500">
                         Option Name
                     </label>
-
                     <input
                         type="text"
                         value={name}
@@ -85,11 +79,8 @@ const AddOptionModel = ({ setToggleModel }) => {
                     <label className="mb-1 block text-[11px] font-medium text-gray-500">
                         Value
                     </label>
-
                     <input
                         type="number"
-                        min="0.01"
-                        step="0.01"
                         value={value}
                         onChange={(e) => setValue(e.target.value)}
                         className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700 outline-none transition focus:border-orange-400"
@@ -105,7 +96,6 @@ const AddOptionModel = ({ setToggleModel }) => {
                     >
                         Cancel
                     </button>
-
                     <button
                         onClick={handleAddOption}
                         disabled={addOptionMutation.isPending}
