@@ -45,8 +45,9 @@ const Pricing = () => {
             return response.data;
         },
 
-        onSuccess: (updatedProfile) => {
-            queryClient.setQueryData(["myOptions"], updatedProfile);
+        onSuccess: () => {
+            queryClient.invalidateQueries(["myOptions"]);
+            setUpdatedPrices({});
             alert("Profile updated successfully");
         },
 
@@ -54,6 +55,43 @@ const Pricing = () => {
             console.log(error);
 
             alert(error.response?.data?.message || "Unable to update profile");
+        },
+    });
+
+    const handleSavePrice = () => {
+        Object.entries(updatedPrices).forEach(([name, value]) => {
+            updatePricing.mutate({
+                name,
+                value: value,
+            });
+        });
+    };
+
+    const deleteOptionMutation = useMutation({
+        mutationFn: async (name) => {
+            const response = await axios.delete(
+                `${import.meta.env.VITE_API_URL}/options/${name}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                },
+            );
+            return response.data;
+        },
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["myOptions"],
+            });
+        },
+
+        onError: (error) => {
+            alert(
+                error.response?.data?.error ||
+                    "Unable to delete printing option",
+            );
+
         },
     });
 
@@ -66,8 +104,6 @@ const Pricing = () => {
             <div className="p-7 text-red-500">Unable to load shop profile.</div>
         );
     }
-
-    
 
     return (
         <>
@@ -89,19 +125,36 @@ const Pricing = () => {
 
                 <div className="grid grid-cols-2 gap-5 p-5">
                     {priceData.map((pricedata) => (
-                        <InputField
+                        <divF
+                            className="flex items-end gap-2"
                             key={pricedata.name}
-                            label={pricedata.name}
-                            value={
-                                updatedPrices[pricedata.name] ?? pricedata.value
-                            }
-                            onChange={(e) =>
-                                setUpdatedPrices({
-                                    ...updatedPrices,
-                                    [pricedata.name]: e.target.value,
-                                })
-                            }
-                        />
+                        >
+                            <div className="flex-1">
+                                <InputField
+                                    label={pricedata.name}
+                                    value={
+                                        updatedPrices[pricedata.name] ??
+                                        pricedata.value
+                                    }
+                                    onChange={(e) =>
+                                        setUpdatedPrices({
+                                            ...updatedPrices,
+                                            [pricedata.name]: e.target.value,
+                                        })
+                                    }
+                                />
+                            </div>
+
+                            <button
+                                onClick={() =>
+                                    deleteOptionMutation.mutate(pricedata.name)
+                                }
+                                className="rounded-md bg-red-50 p-1.5 text-red-500 hover:bg-red-100"
+                                title="Delete option"
+                            >
+                                Delete
+                            </button>
+                        </divF>
                     ))}
                 </div>
 
@@ -113,14 +166,18 @@ const Pricing = () => {
                         <MdAdd size={16} />
                         Add Options
                     </button>
-
-                    <button className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-orange-600">
+                    <button
+                        onClick={handleSavePrice}
+                        className="flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-orange-600"
+                    >
                         <MdSave size={16} />
                         Save Changes
                     </button>
                 </div>
 
-                {togglemodel && <AddOptionModel  setToggleModel={setToggleModel}/>}
+                {togglemodel && (
+                    <AddOptionModel setToggleModel={setToggleModel} />
+                )}
             </div>
         </>
     );

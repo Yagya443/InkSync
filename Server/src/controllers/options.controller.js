@@ -77,7 +77,7 @@ const deleteOptions = async (req, res) => {
 
         const deletedOption = await prisma.printingOption.delete({
             where: {
-                option: {
+                ownerId_name: {
                     ownerId: req.user.id,
                     name,
                 },
