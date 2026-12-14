@@ -1,11 +1,74 @@
-import {
-    MdPrint,
-    MdSave,
-    MdAdd,
-} from "react-icons/md";
+import { MdPrint, MdSave, MdAdd } from "react-icons/md";
 import { InputField } from "../../../Components/ShopPartner/InputField";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import { useState } from "react";
+import AddOptionModel from "../../../Components/ShopPartner/AddOptionModel";
 
 const Pricing = () => {
+    const [togglemodel, setToggleModel] = useState(false);
+
+    const [updatedPrices, setUpdatedPrices] = useState({});
+    const queryClient = useQueryClient();
+
+    const {
+        data: priceData,
+        isError,
+        isLoading,
+    } = useQuery({
+        queryKey: ["myOptions"],
+        queryFn: async () => {
+            const response = await axios.get(
+                `${import.meta.env.VITE_API_URL}/options`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                },
+            );
+
+            return response.data.options;
+        },
+    });
+
+    const updatePricing = useMutation({
+        mutationFn: async (updatedPrice) => {
+            const response = await axios.put(
+                `${import.meta.env.VITE_API_URL}/options`,
+                updatedPrice,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                },
+            );
+            return response.data;
+        },
+
+        onSuccess: (updatedProfile) => {
+            queryClient.setQueryData(["myOptions"], updatedProfile);
+            alert("Profile updated successfully");
+        },
+
+        onError: (error) => {
+            console.log(error);
+
+            alert(error.response?.data?.message || "Unable to update profile");
+        },
+    });
+
+    if (isLoading) {
+        return <div className="p-7">Loading settings...</div>;
+    }
+
+    if (isError) {
+        return (
+            <div className="p-7 text-red-500">Unable to load shop profile.</div>
+        );
+    }
+
+    
+
     return (
         <>
             <div className="rounded-xl border border-gray-200 bg-white">
@@ -25,9 +88,21 @@ const Pricing = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-5 p-5">
-                    <InputField label="B&W Printing / Per Page " value="5.00 " />
-                    <InputField label="Color Printing / Per Page " value="10.00 " />
-                    <InputField label="Spiral Binding / Per Page " value="20.00" />
+                    {priceData.map((pricedata) => (
+                        <InputField
+                            key={pricedata.name}
+                            label={pricedata.name}
+                            value={
+                                updatedPrices[pricedata.name] ?? pricedata.value
+                            }
+                            onChange={(e) =>
+                                setUpdatedPrices({
+                                    ...updatedPrices,
+                                    [pricedata.name]: e.target.value,
+                                })
+                            }
+                        />
+                    ))}
                 </div>
 
                 <div className="flex justify-end border-t border-gray-100 p-5 gap-4">
@@ -44,6 +119,8 @@ const Pricing = () => {
                         Save Changes
                     </button>
                 </div>
+
+                {togglemodel && <AddOptionModel  setToggleModel={setToggleModel}/>}
             </div>
         </>
     );
