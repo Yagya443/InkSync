@@ -45,10 +45,6 @@ const AddOptionModel = ({ setToggleModel }) => {
             alert("Enter a valid option name and price");
             return;
         }
-        if (["BW", "COLOR"].includes(optionName)) {
-            alert("This option name is reserved");
-            return;
-        }
         addOptionMutation.mutate({
             name: optionName,
             value: optionValue,

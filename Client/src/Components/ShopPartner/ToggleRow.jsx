@@ -1,4 +1,7 @@
-export function ToggleRow({ title, description, enabled }) {
+import { useState } from "react";
+
+export function ToggleRow({ title, description, enabled: initialEnabled }) {
+    const [enabled, setEnabled] = useState(initialEnabled);
     return (
         <div className="flex items-center justify-between p-5">
             <div>
@@ -8,7 +11,8 @@ export function ToggleRow({ title, description, enabled }) {
             </div>
 
             <div
-                className={`relative h-5 w-9 rounded-full transition ${
+                onClick={() => setEnabled(!enabled)}
+                className={`relative h-5 w-9 cursor-pointer rounded-full transition ${
                     enabled ? "bg-orange-500" : "bg-gray-200"
                 }`}
             >

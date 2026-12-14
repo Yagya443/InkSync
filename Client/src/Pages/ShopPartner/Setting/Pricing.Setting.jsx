@@ -47,14 +47,12 @@ const Pricing = () => {
 
         onSuccess: () => {
             queryClient.invalidateQueries(["myOptions"]);
-            setUpdatedPrices({});
-            alert("Profile updated successfully");
         },
 
         onError: (error) => {
             console.log(error);
 
-            alert(error.response?.data?.message || "Unable to update profile");
+            alert(error?.response?.data || "Unable to update profile");
         },
     });
 
@@ -88,7 +86,7 @@ const Pricing = () => {
 
         onError: (error) => {
             alert(
-                error.response?.data?.error ||
+                error?.response?.data ||
                     "Unable to delete printing option",
             );
 
@@ -125,7 +123,7 @@ const Pricing = () => {
 
                 <div className="grid grid-cols-2 gap-5 p-5">
                     {priceData.map((pricedata) => (
-                        <divF
+                        <div
                             className="flex items-end gap-2"
                             key={pricedata.name}
                         >
@@ -154,7 +152,7 @@ const Pricing = () => {
                             >
                                 Delete
                             </button>
-                        </divF>
+                        </div>
                     ))}
                 </div>
 
