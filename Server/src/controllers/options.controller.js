@@ -94,4 +94,46 @@ const deleteOptions = async (req, res) => {
     }
 };
 
-module.exports = { setOption, getMyOptions, setShopStatus, deleteOptions };
+const updateOptionStatus = async (req, res) => {
+    try {
+        const name = req.params.name;
+        const { isActive } = req.body;
+
+        if (typeof isActive !== "boolean") {
+            return res.status(400).json({
+                error: "isActive must be a boolean",
+            });
+        }
+
+        const updatedOption = await prisma.printingOption.update({
+            where: {
+                ownerId_name: {
+                    ownerId: req.user.id,
+                    name,
+                },
+            },
+            data: {
+                isActive,
+            },
+        });
+
+        return res.status(200).json({
+            message: "Printing option status updated successfully",
+            option: updatedOption,
+        });
+    } catch (error) {
+        console.error(error);
+
+        if (error.code === "P2025") {
+            return res.status(404).json({
+                error: "Printing option not found",
+            });
+        }
+
+        return res.status(500).json({
+            error: "Unable to update printing option status",
+        });
+    }
+};
+
+module.exports = { setOption, getMyOptions, setShopStatus, deleteOptions,updateOptionStatus };
